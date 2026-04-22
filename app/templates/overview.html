@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %} — Overview{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;font-size:20px">Overview</h2>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-value" style="color:#0f172a">{{ stats.total }}</div>
+    <div class="stat-label">Total Scanned</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#166534">{{ stats.strong }}</div>
+    <div class="stat-label">Strong Matches</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#854d0e">{{ stats.maybe }}</div>
+    <div class="stat-label">Maybe Matches</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#64748b">{{ stats.skip }}</div>
+    <div class="stat-label">Skipped</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#1d4ed8">{{ stats.applied }}</div>
+    <div class="stat-label">Applied</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#374151">{{ stats.ignored }}</div>
+    <div class="stat-label">Ignored</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#7c3aed">{{ stats.new_count }}</div>
+    <div class="stat-label">Awaiting Review</div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      {% if last_fetch %}
+      <p style="font-size:14px;color:#64748b">Last scan: <strong style="color:#1a1a1a">{{ last_fetch.strftime("%d %b %Y, %H:%M UTC") }}</strong></p>
+      {% else %}
+      <p style="font-size:14px;color:#64748b">No scans run yet — scheduler starts automatically.</p>
+      {% endif %}
+    </div>
+    <a href="/jobs" class="btn btn-primary">View All Jobs &rarr;</a>
+  </div>
+</div>
+
+{% endblock %}

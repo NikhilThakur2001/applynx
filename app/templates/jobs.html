@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %} — Jobs{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;font-size:20px">Jobs</h2>
+
+<div class="tabs">
+  <a class="tab {% if tab == 'new' %}active{% endif %}" href="/jobs?tab=new">New &amp; Screened ({{ new_count }})</a>
+  <a class="tab {% if tab == 'applied' %}active{% endif %}" href="/jobs?tab=applied">Applied ({{ applied_count }})</a>
+</div>
+
+<form method="get" action="/jobs">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="filters">
+    <input type="text" name="q" placeholder="Search title, company, location…" value="{{ q }}" style="width:280px">
+    <select name="tier" onchange="this.form.submit()">
+      <option value="all"    {% if tier == 'all'    %}selected{% endif %}>All tiers</option>
+      <option value="strong" {% if tier == 'strong' %}selected{% endif %}>Strong only</option>
+      <option value="maybe"  {% if tier == 'maybe'  %}selected{% endif %}>Maybe only</option>
+    </select>
+    <select name="source" onchange="this.form.submit()">
+      <option value="all"              {% if source == 'all'              %}selected{% endif %}>All sources</option>
+      <option value="jsearch"          {% if source == 'jsearch'          %}selected{% endif %}>LinkedIn / Indeed</option>
+      <option value="adzuna"           {% if source == 'adzuna'           %}selected{% endif %}>Adzuna</option>
+      <option value="remotive"         {% if source == 'remotive'         %}selected{% endif %}>Remotive</option>
+      <option value="apify_naukri"     {% if source == 'apify_naukri'     %}selected{% endif %}>Naukri</option>
+      <option value="apify_wellfound"  {% if source == 'apify_wellfound'  %}selected{% endif %}>Wellfound</option>
+      <option value="apify_arc"        {% if source == 'apify_arc'        %}selected{% endif %}>Arc</option>
+      <option value="apify_instahire"  {% if source == 'apify_instahire'  %}selected{% endif %}>Instahire</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Search</button>
+    {% if tab == 'new' %}
+    <label style="font-size:13px;color:#64748b;display:flex;align-items:center;gap:6px;cursor:pointer">
+      <input type="checkbox" name="show_ignored" value="true" {% if show_ignored %}checked{% endif %} onchange="this.form.submit()">
+      Show ignored
+    </label>
+    {% endif %}
+  </div>
+</form>
+
+{% if jobs %}
+<div class="card" style="padding:0;overflow:hidden">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:90px">Tier</th>
+        <th>Title</th>
+        <th>Company</th>
+        <th>Location</th>
+        <th>Source</th>
+        <th>{% if tab == 'applied' %}Applied{% else %}Fetched{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr onclick="window.location='/jobs/{{ job.id }}'">
+        <td>
+          {% if job.tier %}
+            <span class="badge badge-{{ job.tier }}">{{ job.tier }}</span>
+          {% else %}
+            <span class="badge badge-new">new</span>
+          {% endif %}
+        </td>
+        <td style="font-weight:500">{{ job.title or '—' }}</td>
+        <td>{{ job.company or '—' }}</td>
+        <td style="color:#64748b">
+          {{ job.location or '—' }}
+          {% if job.is_remote %}<span style="margin-left:4px;font-size:12px">🌍</span>{% endif %}
+        </td>
+        <td style="color:#94a3b8;font-size:12px">{{ job.source }}</td>
+        <td style="color:#94a3b8;font-size:12px">
+          {% set dt = job.status_updated_at if tab == 'applied' else job.fetched_at %}
+          {% if dt %}{{ dt.strftime("%d %b, %H:%M") }}{% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card" style="text-align:center;color:#94a3b8;padding:48px">
+  No jobs found. Adjust filters or wait for the next scan.
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %} — {{ job.title }}{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:16px">
+  <a href="/jobs" style="color:#64748b;text-decoration:none;font-size:14px">&larr; Back to Jobs</a>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+    <div>
+      <h2 style="font-size:20px;margin-bottom:4px">{{ job.title }}</h2>
+      <p style="color:#64748b;margin-bottom:10px">{{ job.company }} &nbsp;·&nbsp; {{ job.location }}{% if job.is_remote %} 🌍{% endif %}</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        {% if job.tier %}
+          <span class="badge badge-{{ job.tier }}">{{ job.tier }}</span>
+        {% endif %}
+        {% if job.score is not none %}
+          <span style="font-size:14px;font-weight:600;color:#374151">{{ job.score }}/100</span>
+        {% endif %}
+        <span style="font-size:12px;color:#94a3b8">{{ job.source }}</span>
+        {% if job.fetched_at %}
+          <span style="font-size:12px;color:#94a3b8">Fetched {{ job.fetched_at.strftime("%d %b %Y, %H:%M UTC") }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="action-area">
+      {% if job.status != 'applied' %}
+      <button class="btn btn-success" onclick="setStatus('applied')">✓ Mark as Applied</button>
+      {% else %}
+      <span style="font-size:13px;color:#10b981;font-weight:600;align-self:center">✓ Applied</span>
+      {% endif %}
+      {% if job.status not in ('ignored',) %}
+      <button class="btn btn-muted" onclick="setStatus('ignored')">Ignore</button>
+      {% endif %}
+      <a href="{{ job.url }}" target="_blank" rel="noopener" class="btn btn-primary">Open Job ↗</a>
+    </div>
+  </div>
+</div>
+
+{% if job.screening_note %}
+<div class="card">
+  <p class="section-title">Why it matched</p>
+  <p style="line-height:1.7;color:#374151">{{ job.screening_note }}</p>
+</div>
+{% endif %}
+
+{% if job.cover_note %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <p class="section-title" style="margin:0">Cover note</p>
+    <button class="btn btn-muted" id="copy-btn" onclick="copyNote()">Copy</button>
+  </div>
+  <p id="cover-text" style="line-height:1.7;color:#374151;white-space:pre-wrap">{{ job.cover_note }}</p>
+</div>
+{% endif %}
+
+{% if job.jd_text %}
+<div class="card">
+  <p class="section-title">Job description</p>
+  <div style="line-height:1.7;color:#374151;font-size:14px;max-height:240px;overflow:hidden" id="jd-short">
+    {{ job.jd_text[:1000] }}{% if job.jd_text | length > 1000 %}…{% endif %}
+  </div>
+  {% if job.jd_text | length > 1000 %}
+  <button class="btn btn-muted" style="margin-top:10px;font-size:12px" id="jd-toggle" onclick="expandJD()">Show full description</button>
+  <div style="display:none;line-height:1.7;color:#374151;font-size:14px;margin-top:10px;white-space:pre-wrap" id="jd-full">{{ job.jd_text }}</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<script>
+async function setStatus(status) {
+  const res = await fetch(`/jobs/{{ job.id }}/status?status=${status}`, { method: 'POST' });
+  if (res.ok) window.location.href = '/jobs';
+  else alert('Failed to update status');
+}
+
+function copyNote() {
+  const text = document.getElementById('cover-text').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function expandJD() {
+  document.getElementById('jd-short').style.maxHeight = 'none';
+  document.getElementById('jd-full').style.display = 'block';
+  document.getElementById('jd-toggle').style.display = 'none';
+}
+</script>
+
+{% endblock %}

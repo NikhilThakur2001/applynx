@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %} — Resume{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;font-size:20px">Resume</h2>
+
+{% if resume %}
+<div class="card" style="margin-bottom:20px">
+  <p class="section-title">Active Resume</p>
+  <div style="display:grid;gap:6px;margin-top:10px">
+    <div style="font-size:14px"><strong>File:</strong> {{ resume.filename }}</div>
+    <div style="font-size:14px"><strong>Uploaded:</strong> {{ resume.created_at.strftime("%d %b %Y, %H:%M UTC") }}</div>
+    <div style="font-size:12px;color:#94a3b8;font-family:monospace"><strong>SHA256:</strong> {{ resume.file_hash[:24] }}…</div>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;color:#94a3b8;padding:36px;margin-bottom:20px">
+  No resume uploaded yet. Upload a PDF below to enable job screening.
+</div>
+{% endif %}
+
+<div class="card">
+  <p class="section-title">Upload New Resume</p>
+  <form id="upload-form" enctype="multipart/form-data" style="margin-top:12px">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <input type="file" name="file" accept=".pdf" required>
+      <button type="submit" class="btn btn-primary">Upload PDF</button>
+      <span id="msg" style="font-size:13px;color:#64748b"></span>
+    </div>
+  </form>
+</div>
+
+<script>
+document.getElementById('upload-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  msg.textContent = 'Uploading…';
+  const fd = new FormData(e.target);
+  const res = await fetch('/resume', { method: 'POST', body: fd });
+  if (res.ok) {
+    msg.textContent = 'Uploaded successfully!';
+    setTimeout(() => location.reload(), 900);
+  } else {
+    const d = await res.json();
+    msg.style.color = '#ef4444';
+    msg.textContent = d.detail || 'Upload failed';
+  }
+});
+</script>
+
+{% endblock %}
